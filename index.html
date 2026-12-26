@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>解体屋のかわの君</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffc70d'/%3E%3Cpath d='M6 24h20M10 24v-7h6v7M16 24V9h7v15' fill='none' stroke='%23121212' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#f4f3ef;color:#141618;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+#gate{min-height:100%;display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.box{width:100%;max-width:460px}
+h1{font-size:104px;line-height:1.05;letter-spacing:-.03em;margin:0 0 20px -5px;font-weight:900;white-space:nowrap}
+h1 small{display:block;font-size:44px;line-height:1.2;letter-spacing:0;margin-left:5px;font-weight:900}
+@media(max-width:480px){h1{font-size:76px}h1 small{font-size:32px}}
+#ver{margin:26px 0 0;font-size:14px}
+button.sub{display:block}
+.lead{margin:0 0 40px;font-size:16px;line-height:1.9}
+label{display:block;font-size:15px;font-weight:700;margin-bottom:4px}
+input{width:100%;height:50px;border:0;border-bottom:2px solid #141618;border-radius:0;background:transparent;color:#141618;font-size:20px;padding:0 2px}
+input:focus{outline:none;border-bottom-color:#e0a600;border-bottom-width:3px}
+button.main{width:100%;height:56px;margin-top:24px;padding:0 18px;border:0;border-radius:0;background:#ffc70d;color:#141618;font-size:19px;font-weight:700;text-align:left;cursor:pointer;font-family:inherit}
+button.main:hover{background:#141618;color:#fff}
+button.main:disabled{background:#dedcd6;color:#77797a;cursor:default}
+button:focus-visible{outline:3px solid #141618;outline-offset:3px}
+#slow{margin:26px 0 0;padding:14px 0 0;border-top:2px solid #24272a;font-size:14px;line-height:1.8}
+button.sub{margin:12px 0 0;padding:2px 0;border:0;border-bottom:1px solid #141618;border-radius:0;background:none;color:#141618;font-size:16px;cursor:pointer;font-family:inherit}
+button.sub:hover{border-bottom-width:2px}
+button.sub:disabled{color:#77797a;border-color:#c4c3bd;cursor:default}
+.how{margin:22px 0 0;padding:14px 0 0 1.4em;border-top:2px solid #141618;font-size:15px;line-height:1.9}
+#msg{min-height:1.7em;margin:14px 0 0;font-size:15px;line-height:1.7}
+#load{display:none}
+.bar{height:6px;background:#d6d4cd;margin:4px 0 10px}
+.bar i{display:block;height:100%;width:0;background:#141618}
+dl{display:grid;grid-template-columns:120px 1fr;margin:34px 0 0;font-size:15px;line-height:1.5;border-top:2px solid #141618}
+dt,dd{margin:0;padding:8px 0;border-bottom:1px solid #c4c3bd}
+dt{font-weight:700}
+#game{display:none;position:fixed;inset:0;background:#141618}
+canvas{width:100%;height:100%;display:block;background:#141618;outline:none}
+#full{position:absolute;right:20px;bottom:16px;border:0;padding:4px 0;font-size:15px;background:none;color:#fff;border-bottom:1px solid #fff;text-shadow:0 1px 5px rgba(0,0,0,.8);cursor:pointer;font-family:inherit}
+:fullscreen #full{display:none}
+#stop{display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;background:#f4f3ef;font-size:18px;line-height:1.8}
+#stop button{width:260px}
+</style>
+</head>
+<body>
+<main id="gate"><div class="box">
+  <h1><small>解体屋の</small>かわの君</h1>
+  <p class="lead">古い建物を重機でこわし、<br>できた土地に新しい街をつくるゲームです。</p>
+  <form id="form">
+    <label for="pass">パスワード</label>
+    <input id="pass" type="password" autocomplete="current-password" autofocus required>
+    <button class="main" id="go">はじめる</button>
+    <p id="ver"></p>
+    <button class="sub" data-app="win"></button>
+    <button class="sub" data-app="mac"></button>
+  </form>
+  <div id="load">
+    <div class="bar"><i id="fill"></i></div>
+    <div id="pct">読みこんでいます</div>
+    <dl><dt>マウス</dt><dd>重機の腕でねらう</dd><dt>左クリック</dt><dd>はさんでこわす・つかむ</dd><dt>右クリック</dt><dd>水をまいて、ほこりをおさえる</dd><dt>W A S D</dt><dd>走る</dd><dt>1 2 3 4</dt><dd>腕の先の道具を替える</dd><dt>Enter</dt><dd>仕事を終える（残り30%より下で）</dd><dt>Esc</dt><dd>ひと休み・画質の設定</dd></dl>
+  </div>
+  <p id="slow" hidden>このブラウザーは、グラフィック機能が切れているようです。このままだと、とても遅くなるか、画面が映りません。<br>Chrome と Edge は、設定の「システム」で「グラフィック アクセラレーション」を入れて、ブラウザーを開き直してください。</p>
+  <p id="msg" role="status"></p>
+  <ol class="how" id="how-win" hidden><li>Zip を右クリックして「すべて展開」を選びます。</li><li>できたフォルダの Kawanokun.exe を開きます。</li><li>「Windows によって PC が保護されました」と出たら、「詳細情報」を押して「実行」を押します。</li></ol>
+  <ol class="how" id="how-mac" hidden><li>Zip をダブルクリックして開きます。</li><li>出てきた「解体屋のかわの君」を開きます。はじめは止められるので「完了」を押します。</li><li>「システム設定」の「プライバシーとセキュリティ」を下まで送り、「このまま開く」を押します。次からは、そのまま開けます。</li></ol>
+</div></main>
+<div id="game"><canvas id="unity-canvas" tabindex="-1"></canvas><button id="full" type="button">全画面</button><div id="stop"><p id="why">ゲームが止まりました。<br>街の記録は残っています。</p><button class="main" type="button" onclick="location.reload()">開き直す</button></div></div>
+<script>
+const SALT='1xYkUKY473v6U6TPSMrjBg==',ITER=600000,HEAD='d3fdae61162d.bin',VER='0.6.0',APPAT='../sarachi-apps/0.6.0/',APPS={"win":92,"mac":102};
+const $ = i => document.getElementById(i), say = t => $('msg').textContent = t;
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), enc = new TextEncoder();
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+if (!matchMedia('(any-pointer: fine)').matches) { $('form').style.display = 'none'; say('このゲームは、マウスとキーボードで操作します。パソコンのブラウザーで開いてください。'); }
+
+// 画面を描く部品を使えないブラウザーか（映らない・とても遅いので先に知らせる）
+const SOFT = (() => { try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return true; const i = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(n); } catch { return false; } })();
+if (SOFT) $('slow').hidden = false;
+
+async function makeKey(p) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(p.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(SALT), iterations: ITER }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+const open = (key, buf, tag) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12), additionalData: enc.encode(tag) }, key, buf.subarray(12));
+async function get(name, step) {
+  for (let n = 0; ; n++) {
+    let got = 0;
+    try {
+      const r = await fetch(name); if (!r.ok) throw new Error(r.status);
+      const rd = r.body.getReader(), a = []; for (;;) { const { done, value } = await rd.read(); if (done) break; a.push(value); got += value.length; step && step(value.length); }
+      const o = new Uint8Array(got); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o;
+    } catch (e) { step && step(-got); if (n >= 2) throw new Error('通信がとぎれました。もう一度開き直してください。'); await new Promise(f => setTimeout(f, 800 * (n + 1))); }
+  }
+}
+async function unlock(p) {
+  if (!crypto.subtle) throw new Error('このブラウザーでは動きません。新しい Chrome、Edge、Safari で開いてください。');
+  const key = await makeKey(p), head = await get('d/' + HEAD);
+  try { return [key, JSON.parse(new TextDecoder().decode(await open(key, head, 'list')))]; } catch { throw new Error('パスワードがちがいます。'); }
+}
+// アプリ版の Zip を受け取る。小分けを順に読み、もとの1つに戻して保存する
+const subs = [...document.querySelectorAll('[data-app]')], hows = on => document.querySelectorAll('.how').forEach(x => x.hidden = x.id !== on), busy = v => { $('go').disabled = v; subs.forEach(x => x.disabled = v); };
+$('ver').textContent = 'バージョン ' + VER; for (const x of subs) { const k = x.dataset.app; x.hidden = !APPS[k]; x.textContent = `${k === 'win' ? 'Windows' : 'Mac'} 版をダウンロード（${APPS[k]} MB）`; }
+async function download(p, k) {
+  hows(''); const [key, list] = await unlock(p), app = list[k], all = app.parts.reduce((a, x) => a + x[1], 0), bits = []; let done = 0;
+  const step = n => { done += n; say(`ダウンロードしています　${Math.round(done / 1e6)} / ${Math.round(all / 1e6)} MB`); };
+  for (let i = 0; i < app.parts.length; i++) bits.push(new Blob([await open(key, await get(APPAT + app.parts[i][0], step), k + ':' + i)]));
+  const b = new Blob(bits, { type: 'application/zip' }); if (b.size !== app.size) throw new Error('ダウンロードがとちゅうで切れました。もう一度押してください。');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = app.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 120000);
+  say(app.name + ' を保存しました。'); hows('how-' + k);
+}
+async function start(p) {
+  if (!window.DecompressionStream || !document.createElement('canvas').getContext('webgl2')) throw new Error('このブラウザーでは動きません。新しい Chrome、Edge、Safari で開いてください。');
+  const [key, list] = await unlock(p); hows('');
+  $('form').style.display = 'none'; $('load').style.display = 'block'; say('');
+  let done = 0; const show = (v, t) => { $('fill').style.width = v * 100 + '%'; $('pct').textContent = t; };
+  const step = n => { done += n; show(done / list.total * .85, `読みこんでいます　${Math.round(done / 1e6)} / ${Math.round(list.total / 1e6)} MB`); };
+  const type = { data: 'application/octet-stream', code: 'application/wasm', framework: 'text/javascript', loader: 'text/javascript' }, url = {};
+  await Promise.all(Object.entries(list.files).map(async ([k, f]) => {
+    const bits = await Promise.all(f.parts.map(async ([n], i) => open(key, await get('d/' + n, step), k + ':' + i)));
+    const raw = await new Response(new Blob(bits).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    url[k] = URL.createObjectURL(new Blob([raw], { type: type[k] }));
+  }));
+  await new Promise((ok, ng) => { const s = document.createElement('script'); s.src = url.loader; s.onload = ok; s.onerror = ng; document.body.append(s); });
+  // 前に描く部品が止まった・画面ごと落ちたときは、軽い画質から始める
+  const mem = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+  let light = +(mem('sarachi-light') || '0').split('@')[0]; if (Date.now() - +((mem('sarachi-light') || '').split('@')[1] || 0) > 6048e5) light = 0;
+  const lighter = () => mem('sarachi-light', Math.min(4, Math.max(light, 1) + 1) + '@' + Date.now());
+  if (mem('sarachi-run')) { lighter(); light = +mem('sarachi-light').split('@')[0]; } mem('sarachi-run', '1'); addEventListener('pagehide', () => mem('sarachi-run', null));
+  const args = LOCAL && location.hash.startsWith('#probe') ? ['-sar-probe', '/tmp/p', ...location.hash.split('+').slice(1).map(x => '-sar-' + x)] : [];
+  if (SOFT) light = 4; if (light) args.push('-sar-step', String(light));
+  $('game').style.display = 'block'; $('game').style.visibility = 'hidden';
+  // マウスを固定できないブラウザーでは、固定なしで遊べるようにする
+  const cv = $('unity-canvas'), lock = cv.requestPointerLock ? cv.requestPointerLock.bind(cv) : null; if (!lock) window.sarNoLock = true;
+  cv.requestPointerLock = (...a) => { const r = lock && lock(...a); if (r && r.catch) r.catch(e => { if (['WrongDocumentError', 'NotSupportedError'].includes(e.name)) window.sarNoLock = true; }); };
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lighter(); mem('sarachi-run', null); document.exitPointerLock?.(); $('why').innerHTML = 'パソコンの、画面を描く部分が止まりました。<br>街の記録は残っています。次は軽い画質で始めます。'; $('stop').style.display = 'flex'; });
+  const stop = e => { if (/pointer ?lock|WrongDocument/i.test(e)) return true; console.error(e); $('stop').style.display = 'flex'; return true; };
+  const u = await createUnityInstance($('unity-canvas'), { dataUrl: url.data, codeUrl: url.code, frameworkUrl: url.framework, streamingAssetsUrl: 'StreamingAssets', companyName: 'sarachi', productName: '更地', productVersion: VER, arguments: args, autoSyncPersistentDataPath: true, devicePixelRatio: Math.min(devicePixelRatio || 1, 1.25), errorHandler: stop, showBanner: (m, t) => console[t === 'error' ? 'error' : 'warn'](m) }, v => show(.85 + v * .15, '準備しています'));
+  if (!window.sarIsReady) { show(1, 'はじめの準備をしています。少しかかることがあります'); await Promise.race([new Promise(f => window.sarReady = f), new Promise(f => setTimeout(f, 90000))]); }
+  Object.values(url).forEach(URL.revokeObjectURL); $('gate').style.display = 'none'; $('game').style.visibility = ''; $('unity-canvas').focus(); if (LOCAL) window.unity = u;
+  $('full').onclick = () => { $('game').requestFullscreen?.() ?? $('game').webkitRequestFullscreen?.(); $('unity-canvas').focus(); };
+}
+$('form').onsubmit = async e => {
+  e.preventDefault(); const app = e.submitter?.dataset.app; busy(true); say('確かめています');
+  try { if (app) { await download($('pass').value, app); busy(false); } else await start($('pass').value); } catch (x) { console.error(x); $('form').style.display = ''; $('load').style.display = 'none'; $('game').style.display = 'none'; say(x && x.message ? x.message : '動かせませんでした。'); busy(false); $('pass').select(); }
+};
+</script>
+</body>
+</html>
